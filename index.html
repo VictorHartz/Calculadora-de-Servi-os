@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Visitas Pro - Hypersolar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-950/50 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 p-2 rounded-lg text-white font-bold animate-pulse">
+                    🤖
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white flex items-center">
+                        HYPERSOLAR <span class="text-xs bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded-full ml-2 font-mono">v3.1</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Multi-funcionários & Inteligência de Precificação</p>
+                </div>
+            </div>
+            <div class="text-xs text-right hidden sm:block">
+                <span class="text-slate-400">Diretriz Ativa:</span>
+                <span class="text-emerald-400 font-medium block">Cálculo de Mão de Obra Coletiva 👥</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl w-full mx-auto p-4 flex-grow grid grid-cols-1 md:grid-cols-12 gap-6 my-4">
+        
+        <!-- Formulário de Entrada (7 colunas) -->
+        <section class="md:col-span-7 bg-slate-950/40 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-6">
+            <div>
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center">
+                    <span class="mr-2 text-indigo-500">⚙️</span> Calculadora de Serviço
+                </h2>
+                
+                <div class="space-y-4">
+                    <!-- Seletor de Serviço -->
+                    <div>
+                        <label for="servico" class="block text-sm font-medium text-slate-300 mb-1.5">Tipo de Serviço</label>
+                        <select id="servico" onchange="alternarCamposServico()" 
+                            class="block w-full rounded-xl bg-slate-900/60 border border-slate-700/60 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all text-base font-medium">
+                            <option value="inversor" selected>Configurar Inversor</option>
+                            <option value="limpeza">Limpeza de Placas</option>
+                        </select>
+                    </div>
+
+                    <!-- Quantidade de Placas (Condicional - começa invisível) -->
+                    <div id="campo-placas" class="hidden transition-all duration-300">
+                        <label for="placas" class="block text-sm font-medium text-amber-400 mb-1.5">Quantidade de Placas Solares</label>
+                        <div class="relative rounded-lg shadow-sm">
+                            <input type="number" id="placas" name="placas" min="0" placeholder="0" 
+                                class="block w-full rounded-xl bg-slate-900/60 border border-amber-500/50 pl-4 pr-16 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all text-lg font-medium">
+                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                                <span class="text-amber-400 font-mono text-sm font-semibold">PLACAS</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Número de Funcionários -->
+                    <div>
+                        <label for="funcionarios" class="block text-sm font-medium text-slate-300 mb-1.5">Número de Funcionários na Equipe</label>
+                        <div class="relative rounded-lg shadow-sm">
+                            <input type="number" id="funcionarios" name="funcionarios" min="1" value="1" placeholder="1" 
+                                class="block w-full rounded-xl bg-slate-900/60 border border-slate-700/60 pl-4 pr-16 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all text-lg font-medium">
+                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                                <span class="text-slate-400 font-mono text-sm font-semibold">FUNC</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Distância (KM) -->
+                    <div>
+                        <label for="km" class="block text-sm font-medium text-slate-300 mb-1.5">Distância Percorrida (Ida + Volta)</label>
+                        <div class="relative rounded-lg shadow-sm">
+                            <input type="number" id="km" name="km" step="0.1" min="0" placeholder="0.0" 
+                                class="block w-full rounded-xl bg-slate-900/60 border border-slate-700/60 pl-4 pr-12 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all text-lg font-medium">
+                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                                <span class="text-slate-400 font-mono text-sm font-semibold">KM</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tempo Trabalhado (Horas e Minutos) -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1.5">Tempo de Execução do Serviço (por funcionário)</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Horas -->
+                            <div class="relative">
+                                <input type="number" id="horas" name="horas" min="0" placeholder="0" 
+                                    class="block w-full rounded-xl bg-slate-900/60 border border-slate-700/60 pl-4 pr-12 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all text-lg font-medium">
+                                <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                                    <span class="text-slate-400 font-mono text-sm">H</span>
+                                </div>
+                            </div>
+                            <!-- Minutos -->
+                            <div class="relative">
+                                <input type="number" id="minutos" name="minutos" min="0" max="59" placeholder="0" 
+                                    class="block w-full rounded-xl bg-slate-900/60 border border-slate-700/60 pl-4 pr-14 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all text-lg font-medium">
+                                <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                                    <span class="text-slate-400 font-mono text-sm">MIN</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lógica Matemática Atualizada -->
+                    <div class="bg-slate-900/30 border border-slate-800/80 rounded-xl p-4 mt-6">
+                        <span class="text-xs font-semibold text-indigo-400 uppercase tracking-wider block mb-2">Resumo da Fórmula de Precificação:</span>
+                        <div class="font-mono text-xs text-slate-300 space-y-1">
+                            <p>🚗 <span class="text-slate-400">Automóvel:</span> KM × R$ 1,40</p>
+                            <p>👥 <span class="text-slate-400">Mão de Obra:</span> Tempo Decimal × Funcionários × R$ 8,00</p>
+                            <p>⚙️ <span class="text-slate-400">Taxa do Serviço:</span> R$ 20,00 <span class="text-slate-500">(Inversor)</span> ou R$ 80,00 <span class="text-slate-500">(Limpeza)</span></p>
+                            <p id="formula-adicional-placas" class="text-amber-400 hidden">🧼 <span class="text-amber-500">Valor Produtos:</span> Quantidade de Placas × R$ 0,50</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões -->
+            <div class="pt-4 flex space-x-3">
+                <button type="button" id="btn-calcular" onclick="calcularVisita()"
+                    class="flex-1 bg-indigo-600 hover:bg-indigo-500 active:translate-y-0.5 text-white font-semibold py-3 px-6 rounded-xl transition-all shadow-lg shadow-indigo-600/20 text-center flex justify-center items-center">
+                    Calcular Valor
+                </button>
+                <button type="button" id="btn-limpar" onclick="limparCampos()"
+                    class="bg-slate-800 hover:bg-slate-700 text-slate-300 py-3 px-4 rounded-xl transition-all">
+                    Limpar
+                </button>
+            </div>
+        </section>
+
+        <!-- Resultados e Histórico (5 colunas) -->
+        <section class="md:col-span-5 flex flex-col space-y-6">
+            
+            <!-- Painel de Preço -->
+            <div class="bg-gradient-to-br from-indigo-950 to-slate-950 border border-indigo-500/30 rounded-2xl p-6 shadow-xl shadow-indigo-950/10 relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-indigo-500/5 rounded-full blur-2xl"></div>
+                
+                <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-1">Preço Sugerido para Cobrança</h3>
+                <div class="text-4xl font-extrabold text-white tracking-tight mb-4" id="preco-total">
+                    R$ 0,00
+                </div>
+
+                <div class="border-t border-slate-800/80 pt-4 space-y-2.5 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Custo Automóvel:</span>
+                        <span class="font-medium text-slate-200 font-mono" id="detalhe-km">R$ 0,00</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Mão de Obra (<span id="detalhe-tempo-decimal">0.0</span> h):</span>
+                        <span class="font-medium text-slate-200 font-mono" id="detalhe-tempo">R$ 0,00</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Taxa de Serviço:</span>
+                        <span class="font-medium text-slate-200 font-mono" id="detalhe-taxa-fixa">R$ 20,00</span>
+                    </div>
+                    <div id="detalhe-bloco-placas" class="flex justify-between text-amber-400 hidden">
+                        <span>Preço Produtos (<span id="detalhe-qtd-placas">0</span> un):</span>
+                        <span class="font-medium font-mono" id="detalhe-custo-placas">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <!-- Botão de Salvar no Histórico -->
+                <button id="btn-salvar" disabled onclick="salvarNoHistorico()"
+                    class="w-full mt-6 bg-slate-800/50 hover:bg-indigo-600/20 border border-slate-700/50 hover:border-indigo-500/40 disabled:opacity-40 disabled:hover:bg-slate-800/50 disabled:hover:border-slate-700/50 text-white font-medium py-2 px-4 rounded-lg transition-all text-xs flex items-center justify-center space-x-1">
+                    <span>💾 Salvar no Histórico do Dia</span>
+                </button>
+            </div>
+
+            <!-- Histórico -->
+            <div class="bg-slate-950/40 border border-slate-800 rounded-2xl p-5 flex-grow flex flex-col">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Histórico Recente</h4>
+                    <button onclick="limparHistorico()" class="text-[10px] text-red-400 hover:underline">Limpar tudo</button>
+                </div>
+
+                <!-- Lista de Histórico -->
+                <div class="space-y-2 overflow-y-auto max-h-[180px] flex-grow pr-1 text-xs" id="lista-historico">
+                    <div class="text-slate-500 text-center py-8" id="historico-vazio">
+                        Nenhuma visita salva hoje.
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/60 bg-slate-950/20 py-4 text-center text-xs text-slate-500">
+        <div class="max-w-4xl mx-auto px-4">
+            <p>© 2026 Victor Hartze. Todos os direitos de propriedade reservados ao Victor Hartze.</p>
+        </div>
+    </footer>
+
+    <!-- Script de Processamento Matemático -->
+    <script>
+        let historico = [];
+        let calculoAtual = null;
+
+        // Função para mostrar ou ocultar campos baseado no tipo de serviço escolhido
+        function alternarCamposServico() {
+            const servico = document.getElementById('servico').value;
+            const campoPlacas = document.getElementById('campo-placas');
+            const formulaPlacas = document.getElementById('formula-adicional-placas');
+            const detalheBlocoPlacas = document.getElementById('detalhe-bloco-placas');
+            const detalheTaxaFixa = document.getElementById('detalhe-taxa-fixa');
+
+            if (servico === 'limpeza') {
+                campoPlacas.classList.remove('hidden');
+                formulaPlacas.classList.remove('hidden');
+                detalheTaxaFixa.innerText = 'R$ 80,00';
+            } else {
+                campoPlacas.classList.add('hidden');
+                formulaPlacas.classList.add('hidden');
+                detalheBlocoPlacas.classList.add('hidden');
+                detalheTaxaFixa.innerText = 'R$ 20,00';
+                document.getElementById('placas').value = ''; // Limpa as placas se mudar de serviço
+            }
+        }
+
+        function calcularVisita() {
+            // Pegar valores dos inputs
+            const servico = document.getElementById('servico').value;
+            const km = parseFloat(document.getElementById('km').value) || 0;
+            const horasInput = parseInt(document.getElementById('horas').value) || 0;
+            const minutosInput = parseInt(document.getElementById('minutos').value) || 0;
+            const funcionarios = parseInt(document.getElementById('funcionarios').value) || 1;
+            
+            // Lógica do tempo
+            const tempoDecimal = horasInput + (minutosInput / 60);
+
+            // Determinar valores de acordo com o serviço escolhido
+            let taxaFixa = 20.00;
+            let custoPlacas = 0;
+            let qtdPlacas = 0;
+            let nomeServico = "Configurar Inversor";
+
+            if (servico === 'limpeza') {
+                taxaFixa = 80.00;
+                qtdPlacas = parseInt(document.getElementById('placas').value) || 0;
+                custoPlacas = qtdPlacas * 0.50;
+                nomeServico = "Limpeza de Placas";
+            }
+
+            // Realizar Cálculo Geral
+            const custoKM = km * 1.40;
+            // Mão de obra = tempo * quantidade de funcionários * R$ 8.00 por hora
+            const custoTempo = tempoDecimal * funcionarios * 8.00; 
+            const precoFinal = custoKM + custoTempo + taxaFixa + custoPlacas;
+
+            // Guardar cálculo ativo para salvamento
+            calculoAtual = {
+                servico: nomeServico,
+                km: km,
+                horas: horasInput,
+                minutos: minutosInput,
+                funcionarios: funcionarios,
+                tempoDecimal: tempoDecimal.toFixed(2),
+                custoKM: custoKM,
+                custoTempo: custoTempo,
+                taxaFixa: taxaFixa,
+                qtdPlacas: qtdPlacas,
+                custoPlacas: custoPlacas,
+                precoFinal: precoFinal
+            };
+
+            // Atualizar interface do usuário
+            document.getElementById('preco-total').innerText = formatarMoeda(precoFinal);
+            document.getElementById('detalhe-km').innerText = formatarMoeda(custoKM);
+            document.getElementById('detalhe-tempo').innerText = formatarMoeda(custoTempo);
+            document.getElementById('detalhe-tempo-decimal').innerText = `${tempoDecimal.toFixed(2)}h × ${funcionarios} func`;
+            document.getElementById('detalhe-taxa-fixa').innerText = formatarMoeda(taxaFixa);
+
+            // Mostrar área de placas no resumo caso seja limpeza
+            const detalheBlocoPlacas = document.getElementById('detalhe-bloco-placas');
+            if (servico === 'limpeza') {
+                detalheBlocoPlacas.classList.remove('hidden');
+                document.getElementById('detalhe-qtd-placas').innerText = qtdPlacas;
+                document.getElementById('detalhe-custo-placas').innerText = formatarMoeda(custoPlacas);
+            } else {
+                detalheBlocoPlacas.classList.add('hidden');
+            }
+
+            // Habilitar botão de salvamento
+            document.getElementById('btn-salvar').removeAttribute('disabled');
+        }
+
+        function salvarNoHistorico() {
+            if (!calculoAtual) return;
+
+            // Adicionar ao início do histórico
+            historico.unshift({
+                id: Date.now(),
+                ...calculoAtual,
+                timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+            });
+
+            // Resetar cálculo atual temporário
+            calculoAtual = null;
+            document.getElementById('btn-salvar').setAttribute('disabled', 'true');
+
+            atualizarHistoricoUI();
+        }
+
+        function atualizarHistoricoUI() {
+            const container = document.getElementById('lista-historico');
+            const vazio = document.getElementById('historico-vazio');
+
+            if (historico.length === 0) {
+                vazio.classList.remove('hidden');
+                const itens = container.querySelectorAll('.item-historico');
+                itens.forEach(item => item.remove());
+                return;
+            }
+
+            vazio.classList.add('hidden');
+
+            // Limpar itens anteriores
+            const itensExistentes = container.querySelectorAll('.item-historico');
+            itensExistentes.forEach(item => item.remove());
+
+            // Renderizar itens atualizados
+            historico.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "item-historico bg-slate-900/50 border border-slate-800 p-3 rounded-lg flex justify-between items-center hover:border-slate-700/60 transition-all";
+                
+                // Texto condicional dependendo se possui placas
+                const textoPlacas = item.qtdPlacas > 0 ? ` | 🧼 ${item.qtdPlacas} Placas` : '';
+                const textoFunc = item.funcionarios > 1 ? ` | 👥 ${item.funcionarios} func` : ' | 👤 1 func';
+                
+                div.innerHTML = `
+                    <div>
+                        <div class="font-semibold text-slate-200">${item.servico} (${item.timestamp})</div>
+                        <div class="text-[10px] text-slate-400">
+                            🚗 ${item.km} KM | ⏱️ ${item.horas}h ${item.minutos}m${textoFunc}${textoPlacas}
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-indigo-400 font-bold font-mono text-sm">${formatarMoeda(item.precoFinal)}</span>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function limparHistorico() {
+            historico = [];
+            atualizarHistoricoUI();
+        }
+
+        function limparCampos() {
+            document.getElementById('km').value = '';
+            document.getElementById('horas').value = '';
+            document.getElementById('minutos').value = '';
+            document.getElementById('placas').value = '';
+            document.getElementById('funcionarios').value = '1';
+            
+            document.getElementById('preco-total').innerText = 'R$ 0,00';
+            document.getElementById('detalhe-km').innerText = 'R$ 0,00';
+            document.getElementById('detalhe-tempo').innerText = 'R$ 0,00';
+            document.getElementById('detalhe-tempo-decimal').innerText = '0.0';
+            document.getElementById('detalhe-custo-placas').innerText = 'R$ 0,00';
+            document.getElementById('detalhe-qtd-placas').innerText = '0';
+            document.getElementById('detalhe-bloco-placas').classList.add('hidden');
+
+            const servico = document.getElementById('servico').value;
+            document.getElementById('detalhe-taxa-fixa').innerText = servico === 'limpeza' ? 'R$ 80,00' : 'R$ 20,00';
+
+            document.getElementById('btn-salvar').setAttribute('disabled', 'true');
+            calculoAtual = null;
+        }
+
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+    </script>
+</body>
+</html>
